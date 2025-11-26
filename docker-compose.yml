@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: akinator-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - akinator-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: akinator-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - akinator-network
+    restart: unless-stopped
+
+  sqlite-web:
+    image: coleifer/sqlite-web
+    container_name: akinator-sqlite-web
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend/database:/data
+    environment:
+      - SQLITE_DATABASE=/data/akinator.db
+    networks:
+      - akinator-network
+    restart: unless-stopped
+
+networks:
+  akinator-network:
+    driver: bridge
